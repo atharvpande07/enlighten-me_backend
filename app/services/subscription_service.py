@@ -5,7 +5,8 @@ from app.core.logging import logger
 from app.db.supabase_client import get_supabase_admin_client
 from app.schemas.webhook import RevenueCatEvent
 
-PRO_ENTITLEMENT_ID = "PRO_MONTHLY_399"
+PRO_ENTITLEMENT_ID = "PRO_MONTHLY_487"
+LEGACY_PRO_ENTITLEMENT_IDS = {"PRO_MONTHLY_487", "PRO_MONTHLY_399", "pro"}
 
 
 class SubscriptionService:
@@ -23,7 +24,7 @@ class SubscriptionService:
         if event.entitlement_id:
             all_entitlements.add(event.entitlement_id)
         
-        is_pro = PRO_ENTITLEMENT_ID in all_entitlements or "pro" in all_entitlements
+        is_pro = bool(all_entitlements & LEGACY_PRO_ENTITLEMENT_IDS)
 
         event_type = event.type.upper()
         logger.info(
@@ -42,7 +43,7 @@ class SubscriptionService:
             update_payload = {
                 "status": "ACTIVE",
                 "plan_tier": "PRO",
-                "fup_seconds_limit": settings.DEFAULT_PRO_FUP_LIMIT,  # 144,000s = 40 hours
+                "fup_seconds_limit": settings.DEFAULT_PRO_FUP_LIMIT,  # 90,000s = 25 hours
                 "fup_seconds_used": 0,                               # Full quota reset
                 "updated_at": datetime.now(timezone.utc).isoformat(),
             }

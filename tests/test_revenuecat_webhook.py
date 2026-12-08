@@ -45,7 +45,7 @@ def test_webhook_initial_purchase_pro_upgrade(client: TestClient):
             "app_user_id": user_id,
             "entitlement_id": PRO_ENTITLEMENT_ID,
             "entitlement_ids": [PRO_ENTITLEMENT_ID],
-            "product_id": "enlighten_pro_monthly_399",
+            "product_id": "enlighten_pro_monthly_487",
             "expiration_at_ms": 1735689600000,
         },
     }
@@ -55,7 +55,7 @@ def test_webhook_initial_purchase_pro_upgrade(client: TestClient):
         mock_handler.return_value = {
             "action": "UPGRADED_PRO",
             "plan_tier": "PRO",
-            "fup_seconds_limit": 144000,
+            "fup_seconds_limit": 90000,
             "fup_seconds_used": 0,
             "user_id": user_id,
         }
@@ -88,13 +88,13 @@ def test_subscription_service_initial_purchase_db_logic():
     result = SubscriptionService.handle_revenuecat_event(event, db_client=mock_client)
     assert result["action"] == "UPGRADED_PRO"
     assert result["plan_tier"] == "PRO"
-    assert result["fup_seconds_limit"] == 144000
+    assert result["fup_seconds_limit"] == 90000
     assert result["fup_seconds_used"] == 0
 
     # Verify update called with reset quota
     call_args = mock_client.table().update.call_args[0][0]
     assert call_args["fup_seconds_used"] == 0
-    assert call_args["fup_seconds_limit"] == 144000
+    assert call_args["fup_seconds_limit"] == 90000
     assert call_args["status"] == "ACTIVE"
     assert call_args["plan_tier"] == "PRO"
 
@@ -116,7 +116,7 @@ def test_subscription_service_renewal_db_logic():
     result = SubscriptionService.handle_revenuecat_event(event, db_client=mock_client)
     assert result["action"] == "UPGRADED_PRO"
     assert result["fup_seconds_used"] == 0
-    assert result["fup_seconds_limit"] == 144000
+    assert result["fup_seconds_limit"] == 90000
 
 
 def test_subscription_service_expiration_db_logic():

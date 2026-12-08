@@ -114,13 +114,17 @@ class GeminiStructuringService:
         )
 
         response = None
+        # Primary model first, followed by fallbacks ordered from lowest to highest pricing:
+        # 3.1-flash-lite ($0.25/$1.50) -> 3.5-flash-lite ($0.30/$2.50) -> 3.6/3.7/3.8-flash ($0.75/$3.75)
         models_to_try = [settings.GEMINI_MODEL]
         for candidate in [
             settings.GEMINI_FALLBACK_MODEL,
+            "gemini-3.1-flash-lite",
             "gemini-3.5-flash-lite",
             "gemini-3.6-flash",
-            "gemini-3.5-flash",
+            "gemini-3.7-flash",
             "gemini-3.8-flash",
+            "gemini-3.5-flash",
         ]:
             if candidate and candidate not in models_to_try:
                 models_to_try.append(candidate)
@@ -129,10 +133,13 @@ class GeminiStructuringService:
         for model_name in models_to_try:
             for attempt in range(2):
                 try:
-                    response = await self.client.aio.models.generate_content(
-                        model=model_name,
-                        contents=user_prompt,
-                        config=config,
+                    response = await asyncio.wait_for(
+                        self.client.aio.models.generate_content(
+                            model=model_name,
+                            contents=user_prompt,
+                            config=config,
+                        ),
+                        timeout=55.0,
                     )
                     um = getattr(response, "usage_metadata", None)
                     if um:
@@ -145,6 +152,10 @@ class GeminiStructuringService:
                         )
                     else:
                         logger.info("Structuring succeeded using Gemini model: %s", model_name)
+                    break
+                except asyncio.TimeoutError as timeout_err:
+                    last_error = timeout_err
+                    logger.warning("Gemini model %s timed out after 55s. Falling back to next model...", model_name)
                     break
                 except Exception as err:
                     last_error = err

@@ -52,8 +52,8 @@ async def verify_revenuecat_webhook_secret(
     summary="RevenueCat Subscription Sync Webhook",
     description=(
         "Silent server-to-server endpoint receiving automated billing events from RevenueCat. "
-        "Upon INITIAL_PURCHASE or RENEWAL of PRO_MONTHLY_399, resets FUP usage to 0 and raises "
-        "quota to 144,000s (40 hours)."
+        "Upon INITIAL_PURCHASE or RENEWAL of PRO_MONTHLY_487, resets FUP usage to 0 and raises "
+        "quota to 90,000s (25 hours)."
     ),
 )
 async def revenuecat_subscription_webhook(

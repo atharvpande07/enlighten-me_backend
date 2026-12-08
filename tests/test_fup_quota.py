@@ -48,7 +48,7 @@ def test_quota_deduction():
     mock_sub = {
         "user_id": "test-user-3",
         "plan_tier": "PRO",
-        "fup_seconds_limit": 144000,
+        "fup_seconds_limit": 90000,
         "fup_seconds_used": 10000,
     }
     
@@ -58,6 +58,6 @@ def test_quota_deduction():
     
     # Deduct 3,600s (1h)
     remaining = QuotaService.deduct_fup_quota("test-user-3", 3600, db_client=mock_client)
-    # Remaining = 144,000 - (10,000 + 3,600) = 130,400
-    assert remaining == 130400
+    # Remaining = 90,000 - (10,000 + 3,600) = 76,400
+    assert remaining == 76400
     mock_client.table().update.assert_called_with({"fup_seconds_used": 13600})

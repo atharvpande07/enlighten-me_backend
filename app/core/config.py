@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = "gsk_placeholder"
     GROQ_MODEL: str = "whisper-large-v3-turbo"
     GEMINI_API_KEY: str = "AIzaSy_placeholder"
-    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
-    GEMINI_FALLBACK_MODEL: str = "gemini-3.6-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
     
     # RevenueCat Webhook Secret
     REVENUECAT_WEBHOOK_SECRET: str = "placeholder_webhook_secret_key"
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     
     # Fair Usage Policy Defaults (in seconds)
     DEFAULT_FREE_FUP_LIMIT: int = 10800    # 3 Hours = 10,800s
-    DEFAULT_PRO_FUP_LIMIT: int = 144000    # 40 Hours = 144,000s
+    DEFAULT_PRO_FUP_LIMIT: int = 90000     # 25 Hours = 90,000s
 
     model_config = SettingsConfigDict(
         env_file=".env",
