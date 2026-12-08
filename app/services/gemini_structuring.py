@@ -114,8 +114,8 @@ class GeminiStructuringService:
         )
 
         response = None
-        # Primary model first, followed by fallbacks ordered from lowest to highest pricing:
-        # 3.1-flash-lite ($0.25/$1.50) -> 3.5-flash-lite ($0.30/$2.50) -> 3.6/3.7/3.8-flash ($0.75/$3.75)
+        # Primary model first (gemini-3.5-flash-lite), followed by fallbacks ordered from lowest to highest pricing:
+        # 3.1-flash-lite ($0.25/$1.50) -> 3.6/3.7/3.8-flash ($0.75/$3.75) -> 3.5-flash ($1.50/$9.00)
         models_to_try = [settings.GEMINI_MODEL]
         for candidate in [
             settings.GEMINI_FALLBACK_MODEL,
